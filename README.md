@@ -1,8 +1,8 @@
 # 真正的群黑名单（含群白名单）
 
-版本：v1.1.0 · 维护者：fujiwaerio · MIT License
+版本 v1.1.1 · 维护者 fujiwaerio · MIT License
 
-在消息进入 AstrBot 处理流程前拦截指定群事件。支持黑名单和白名单两种模式，覆盖普通消息、指令以及可识别的群通知和请求。
+按群拦截 AstrBot 入站事件和出站消息，支持黑名单和白名单两种模式。出站规则覆盖定时任务、主动推送，以及通过 AstrBot 的 OneBot 客户端直接发送的文字、图片、合并转发与群文件。
 
 ## 安装与配置
 
@@ -27,7 +27,7 @@
 
 | 配置项 | 默认值 | 说明 |
 | --- | --- | --- |
-| `enabled` | `true` | 是否启用入口拦截 |
+| `enabled` | `true` | 是否启用群事件和群消息拦截 |
 | `mode` | `blacklist` | `blacklist` 仅拦截黑名单；`whitelist` 仅放行白名单群 |
 | `allowed_groups` | `[]` | 白名单模式中放行的群；为空时拦截所有可识别群 |
 | `blocked_groups` | `[]` | 黑名单模式中拦截的群 |
@@ -42,11 +42,11 @@
 
 ## 拦截范围与兼容性
 
-在共享队列入口以及 OneBot SDK 总线分发前拦截。白名单群放行后，是否回复仍取决于唤醒、权限、其他插件和 AstrBot 设置。本插件的群白名单与 AstrBot 会话级插件白名单/插件集不同。
+入站检查位于共享队列入口和 OneBot SDK 事件总线。出站检查覆盖 `Context.send_message`、平台会话发送 `send_by_session` 和 AstrBot 当前 OneBot 客户端的群消息发送操作。命中规则时，`Context.send_message` 返回 `False`，OneBot SDK 不会发起请求，也不会返回消息 ID。
 
-不拦截主动或定时推送、直接平台 API 调用、绕过这两处入口的监听器；不能阻止上游平台接收消息，也不撤销已排队或已开始处理的事件。无法识别群信息的异常事件可能放行。
+覆盖范围以 AstrBot 管理的发送路径为限。插件自行建立的 HTTP/WebSocket 连接、其他平台独立客户端、发送前已提交到协议端的消息均在覆盖范围之外。无法识别群信息的事件可能放行。
 
-原有队列运行时包装与 aiocqhttp 内部总线不是官方保证稳定的过滤扩展点，需要随核心/SDK 更新验证。声明版本范围 `>=4.28.1,<5`；本次真实 API 离线检查使用 AstrBot 4.29.1，未进行真实 QQ 群验收。不增加运行依赖。
+插件在当前队列、适配器和 SDK 实例上安装拦截，卸载时恢复。运行时包装与 aiocqhttp 内部总线需要随核心及 SDK 更新验证。声明版本范围为 `>=4.28.1,<5`，已在 AstrBot 4.29.4 和 4.30.3 上验证。
 
 ## 开发验证
 
@@ -55,12 +55,12 @@ python -m unittest discover -s tests -v
 python tests/smoke_astrbot.py --astrbot-source /path/to/AstrBot
 ```
 
-34 项回归测试通过，涵盖规则、同步/异步队列和真实 aiocqhttp EventBus；配置迁移、保存读取、真实事件对象及生命周期离线检查通过。详见 `VALIDATION.md`。
+34 项规则、队列及 aiocqhttp EventBus 回归测试和离线集成检查均已通过。集成检查使用真实 QQ 适配器和 SDK，将协议端发送替换为测试桩，检查文字、图片、群转发和文件是否到达发送边界。详见 `VALIDATION.md`。
 
 ## 仓库与许可证
 
 [GitHub 仓库](https://github.com/fujiwaerio/astrbot_plugin_true_group_blacklist)
 
-v1.1.0 新增群白名单模式，并包含 OneBot 群通知的入口拦截。MIT 许可证的完整版权和许可声明见 [LICENSE](LICENSE)。
+MIT 许可证的完整版权和许可声明见 [LICENSE](LICENSE)。
 
 开发参考：[AstrBot 插件开发指南](https://docs.astrbot.app/dev/star/plugin-new.html)、[插件配置](https://docs.astrbot.app/dev/star/guides/plugin-config.html)。

@@ -3,7 +3,7 @@
     "description": "启用真正的群黑名单",
     "type": "bool",
     "default": true,
-    "hint": "全局事件入口拦截。保存配置后重载插件；管理员也不豁免。"
+    "hint": "拦截入站群事件和通过 AstrBot 会话、OneBot 客户端发往群内的消息。保存后重载插件。"
   },
   "mode": {
     "description": "群拦截模式",
@@ -11,14 +11,14 @@
     "default": "blacklist",
     "options": ["blacklist", "whitelist"],
     "labels": ["黑名单：仅拦截指定群", "白名单：指定群放行，其余群全部拦截"],
-    "hint": "blacklist 保留原有行为；whitelist 仅放行群白名单中的群，其他可识别的群全部拦截，普通私聊不受影响。白名单模式下不读取黑名单规则；白名单为空会拦截所有群。保存后重载插件。",
+    "hint": "blacklist 拦截黑名单中的群；whitelist 仅放行白名单中的群。两种模式均应用于入站事件和受支持的出站消息，普通私聊照常处理。白名单为空时拦截所有可识别的群。保存后重载插件。",
     "obvious_hint": true
   },
   "allowed_groups": {
     "description": "群白名单（白名单模式下放行的群）",
     "type": "list",
     "default": [],
-    "hint": "先将群拦截模式设为 whitelist。每项填写群ID，或 平台实例ID|群ID；仅指定群不执行本插件的入站拦截，其余群全部拦截。只想放行一个群时，仅添加一项。普通私聊不受影响。",
+    "hint": "先将群拦截模式设为 whitelist。每项填写群ID，或 平台实例ID|群ID。名单中的群可正常收发，只想放行一个群时仅添加一项。",
     "obvious_hint": true
   },
   "blocked_groups": {

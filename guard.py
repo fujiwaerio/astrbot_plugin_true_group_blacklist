@@ -56,7 +56,7 @@ class GroupRules:
         return global_ids, scoped_ids
 
     def blocks_group(self, group_id: Any, platform_id: Any = "") -> bool:
-        """Use the same policy at both ingress points; private events pass."""
+        """Use the same group policy for receiving and sending messages."""
         group = normalize_id(group_id)
         if not self.enabled or not group:
             return False
